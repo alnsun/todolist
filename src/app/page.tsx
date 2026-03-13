@@ -2,6 +2,12 @@
 
 import { useEffect, useMemo, useState, type KeyboardEventHandler } from "react";
 
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
 type FilterType = "all" | "active" | "completed";
 
 type Todo = {
@@ -93,147 +99,162 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-stretch justify-center bg-zinc-50 px-3 py-4 font-sans text-zinc-900 dark:bg-black dark:text-zinc-50">
-      <main className="flex w-full max-w-md flex-col px-4 pb-5 pt-4">
+    <div className="flex min-h-screen w-full items-stretch justify-center bg-background px-3 py-4">
+      <main className="flex w-full max-w-md flex-col px-1 pb-5 pt-4">
         {/* 顶部栏 */}
         <header className="mb-4 flex items-center justify-between">
           <div>
             <h1 className="text-lg font-semibold tracking-tight">My Todos</h1>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-muted-foreground">
               {remainingCount > 0
                 ? `还有 ${remainingCount} 个任务未完成`
                 : "全部完成啦 🎉"}
             </p>
           </div>
-          <span className="rounded-full bg-zinc-100 px-3 py-1 text-[10px] font-medium uppercase tracking-wide text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+          <Badge
+            variant="secondary"
+            className="rounded-full px-3 py-1 text-[10px] font-medium uppercase tracking-wide"
+          >
             Today
-          </span>
+          </Badge>
         </header>
 
         {/* 输入区域 */}
-        <section className="mb-4 flex items-center gap-2 rounded-2xl bg-zinc-100 px-3 py-2.5 text-sm ring-1 ring-transparent focus-within:bg-zinc-50 focus-within:ring-zinc-300 dark:bg-zinc-800 dark:focus-within:bg-zinc-900">
-          <button
-            type="button"
-            onClick={handleAdd}
-            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-zinc-900 text-lg font-semibold text-zinc-50 shadow-sm active:scale-95 dark:bg-zinc-50 dark:text-zinc-900"
-            aria-label="添加任务"
-          >
-            +
-          </button>
-          <input
+        <section className="mb-4 flex items-center gap-2 rounded-2xl bg-muted px-3 py-2.5 text-sm ring-1 ring-transparent focus-within:ring-ring/40">
+          <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="输入今天要做的事..."
-            className="flex-1 bg-transparent text-sm outline-none placeholder:text-zinc-400 dark:placeholder:text-zinc-500"
+            className="border-0 bg-transparent text-sm shadow-none focus-visible:ring-0"
           />
+          <Button
+            type="button"
+            size="icon"
+            onClick={handleAdd}
+            aria-label="添加任务"
+            className="shrink-0"
+          >
+            +
+          </Button>
         </section>
 
         {/* 筛选和统计 */}
         <section className="mb-3 flex items-center justify-between text-[11px]">
-          <div className="inline-flex rounded-full bg-zinc-100 p-1 text-[11px] dark:bg-zinc-800">
-            <button
-              type="button"
-              onClick={() => setFilter("all")}
-              className={`rounded-full px-3 py-1 font-medium transition ${
-                filter === "all"
-                  ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-zinc-50"
-                  : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100"
-              }`}
+          <ToggleGroup
+            type="single"
+            value={filter}
+            onValueChange={(val) => {
+              if (!val) return;
+              setFilter(val as FilterType);
+            }}
+            className="inline-flex h-8 rounded-full bg-muted px-1"
+          >
+            <ToggleGroupItem
+              value="all"
+              aria-label="全部"
+              className="rounded-full px-3 text-[11px]"
             >
               全部
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter("active")}
-              className={`rounded-full px-3 py-1 font-medium transition ${
-                filter === "active"
-                  ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-zinc-50"
-                  : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100"
-              }`}
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              value="active"
+              aria-label="未完成"
+              className="rounded-full px-3 text-[11px]"
             >
               未完成
-            </button>
-            <button
-              type="button"
-              onClick={() => setFilter("completed")}
-              className={`rounded-full px-3 py-1 font-medium transition ${
-                filter === "completed"
-                  ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-900 dark:text-zinc-50"
-                  : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-100"
-              }`}
+            </ToggleGroupItem>
+            <ToggleGroupItem
+              value="completed"
+              aria-label="已完成"
+              className="rounded-full px-3 text-[11px]"
             >
               已完成
-            </button>
-          </div>
+            </ToggleGroupItem>
+          </ToggleGroup>
+
           {todos.length > 0 && (
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={handleClearCompleted}
-              className="text-[11px] text-zinc-400 underline-offset-2 hover:text-zinc-700 hover:underline dark:text-zinc-500 dark:hover:text-zinc-200"
+              className="h-7 px-2 text-[11px] text-muted-foreground"
             >
               清除已完成
-            </button>
+            </Button>
           )}
         </section>
 
         {/* 列表 */}
-        <section className="flex-1 overflow-y-auto pt-1">
-          {filteredTodos.length === 0 ? (
-            <div className="mt-6 flex flex-col items-center justify-center text-center text-xs text-zinc-400">
-              <div className="mb-2 h-14 w-14 rounded-full border border-dashed border-zinc-300/80 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900/60" />
-              <p className="max-w-[200px] leading-relaxed">
-                还没有任务，试着添加一条今天最重要的事情吧。
-              </p>
-            </div>
-          ) : (
-            <ul className="flex flex-col gap-2 pb-2">
-              {filteredTodos.map((todo) => (
-                <li
-                  key={todo.id}
-                  className="group flex items-center gap-3 rounded-2xl bg-zinc-100 px-3 py-2.5 text-sm transition hover:bg-zinc-200/80 dark:bg-zinc-800 dark:hover:bg-zinc-700"
-                >
-                  <button
-                    type="button"
-                    onClick={() => handleToggle(todo.id)}
-                    className={`flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full border text-[11px] transition ${
-                      todo.done
-                        ? "border-emerald-500 bg-emerald-500 text-white"
-                        : "border-zinc-400 text-transparent dark:border-zinc-500"
-                    }`}
-                    aria-label={todo.done ? "标记为未完成" : "标记为已完成"}
+        <section className="flex-1 pt-1">
+          <ScrollArea className="h-full pr-1">
+            {filteredTodos.length === 0 ? (
+              <div className="mt-6 flex flex-col items-center justify-center text-center text-xs text-muted-foreground">
+                <div className="mb-2 h-14 w-14 rounded-full border border-dashed border-muted-foreground/40 bg-muted" />
+                <p className="max-w-[220px] leading-relaxed">
+                  还没有任务，试着添加一条今天最重要的事情吧。
+                </p>
+              </div>
+            ) : (
+              <ul className="flex flex-col gap-2 pb-2">
+                {filteredTodos.map((todo) => (
+                  <li
+                    key={todo.id}
+                    className="group flex items-center gap-3 rounded-2xl bg-card px-3 py-2.5 text-sm shadow-sm ring-1 ring-border/60"
                   >
-                    ✓
-                  </button>
-                  <div className="flex-1">
-                    <p
-                      className={`break-words text-[13px] leading-snug ${
+                    <Button
+                      type="button"
+                      variant={todo.done ? "default" : "outline"}
+                      size="icon"
+                      onClick={() => handleToggle(todo.id)}
+                      aria-label={
+                        todo.done ? "标记为未完成" : "标记为已完成"
+                      }
+                      className={`h-6 w-6 rounded-full border ${
                         todo.done
-                          ? "text-zinc-400 line-through dark:text-zinc-500"
-                          : "text-zinc-900 dark:text-zinc-50"
+                          ? "bg-emerald-500 hover:bg-emerald-500/90 text-white"
+                          : "border-muted-foreground/40"
                       }`}
                     >
-                      {todo.title}
-                    </p>
-                    <p className="mt-1 text-[10px] text-zinc-400 dark:text-zinc-500">
-                      {new Date(todo.createdAt).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleDelete(todo.id)}
-                    className="ml-1 hidden flex-shrink-0 text-xs text-zinc-400 hover:text-red-500 group-hover:inline dark:text-zinc-500"
-                    aria-label="删除任务"
-                  >
-                    ✕
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+                      <span className="text-[11px]">
+                        {todo.done ? "✓" : ""}
+                      </span>
+                    </Button>
+
+                    <div className="flex-1">
+                      <p
+                        className={`break-words text-[13px] leading-snug ${
+                          todo.done
+                            ? "text-muted-foreground line-through"
+                            : "text-foreground"
+                        }`}
+                      >
+                        {todo.title}
+                      </p>
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        {new Date(todo.createdAt).toLocaleTimeString([], {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
+                      </p>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleDelete(todo.id)}
+                      aria-label="删除任务"
+                      className="ml-1 hidden h-6 w-6 shrink-0 text-xs text-muted-foreground hover:text-destructive group-hover:inline-flex"
+                    >
+                      ✕
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </ScrollArea>
         </section>
       </main>
     </div>
